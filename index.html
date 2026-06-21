@@ -1,0 +1,732 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Farmatsevtik ishlab chiqarish - Test (MS, 2025-2026)</title>
+<style>
+  :root {
+    --primary: #1d6f5e;
+    --primary-dark: #144f43;
+    --accent: #e8a23d;
+    --bg: #f4f7f6;
+    --card-bg: #ffffff;
+    --text: #1f2a28;
+    --muted: #6b7a77;
+    --correct: #2e8b57;
+    --wrong: #c0392b;
+    --border: #e1e8e6;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: 'Segoe UI', Tahoma, Verdana, sans-serif;
+    background: linear-gradient(135deg, #eef5f3 0%, #e6f0ee 100%);
+    color: var(--text);
+    min-height: 100vh;
+  }
+  .container {
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 24px 16px 60px;
+  }
+  header {
+    text-align: center;
+    margin-bottom: 20px;
+  }
+  header h1 {
+    font-size: 1.3rem;
+    color: var(--primary-dark);
+    margin: 0 0 4px;
+  }
+  header p {
+    color: var(--muted);
+    margin: 0;
+    font-size: 0.9rem;
+  }
+  .top-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: var(--card-bg);
+    border-radius: 14px;
+    padding: 14px 18px;
+    margin-bottom: 18px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.06);
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .progress-wrap {
+    flex: 1;
+    min-width: 180px;
+  }
+  .progress-label {
+    font-size: 0.8rem;
+    color: var(--muted);
+    margin-bottom: 4px;
+  }
+  .progress-bar {
+    background: var(--border);
+    border-radius: 8px;
+    height: 10px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--primary), var(--accent));
+    transition: width 0.3s ease;
+  }
+  .score-box {
+    text-align: right;
+    font-size: 0.9rem;
+    color: var(--primary-dark);
+    font-weight: 600;
+  }
+  .controls-row {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 18px;
+    flex-wrap: wrap;
+  }
+  .controls-row select, .controls-row button {
+    padding: 8px 14px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--card-bg);
+    font-size: 0.85rem;
+    cursor: pointer;
+    color: var(--text);
+  }
+  .controls-row button.primary {
+    background: var(--primary);
+    color: white;
+    border: none;
+  }
+  .controls-row button:hover { opacity: 0.9; }
+  .card {
+    background: var(--card-bg);
+    border-radius: 16px;
+    padding: 22px;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.08);
+    margin-bottom: 16px;
+  }
+  .q-number {
+    font-size: 0.8rem;
+    color: var(--accent);
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 8px;
+  }
+  .q-text {
+    font-size: 1.05rem;
+    font-weight: 600;
+    line-height: 1.5;
+    margin-bottom: 18px;
+    color: var(--text);
+  }
+  .options {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .option {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    padding: 12px 14px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    background: #fafcfb;
+    font-size: 0.95rem;
+    line-height: 1.4;
+  }
+  .option:hover { border-color: var(--primary); background: #f0f8f6; }
+  .option.selected { border-color: var(--primary); background: #e3f2ee; }
+  .option.correct { border-color: var(--correct); background: #e6f4ea; }
+  .option.wrong { border-color: var(--wrong); background: #fbe9e7; }
+  .option .letter {
+    font-weight: 700;
+    color: var(--primary);
+    min-width: 22px;
+  }
+  .option.correct .letter { color: var(--correct); }
+  .option.wrong .letter { color: var(--wrong); }
+  .option.disabled { cursor: default; }
+  .feedback {
+    margin-top: 14px;
+    padding: 10px 14px;
+    border-radius: 10px;
+    font-size: 0.9rem;
+    font-weight: 600;
+  }
+  .feedback.correct { background: #e6f4ea; color: var(--correct); }
+  .feedback.wrong { background: #fbe9e7; color: var(--wrong); }
+  .nav-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    margin-top: 8px;
+  }
+  .nav-row button {
+    flex: 1;
+    padding: 12px;
+    border-radius: 12px;
+    border: none;
+    font-size: 0.95rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: opacity 0.15s ease;
+  }
+  .nav-row button:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+  .btn-prev { background: var(--border); color: var(--text); }
+  .btn-next { background: var(--primary); color: white; }
+  .summary {
+    text-align: center;
+    padding: 30px 20px;
+  }
+  .summary h2 { color: var(--primary-dark); }
+  .summary .big-score {
+    font-size: 2.4rem;
+    font-weight: 800;
+    color: var(--primary);
+    margin: 10px 0;
+  }
+  .jump-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(38px, 1fr));
+    gap: 6px;
+    margin-top: 10px;
+    max-height: 160px;
+    overflow-y: auto;
+    padding: 4px;
+  }
+  .jump-cell {
+    width: 100%;
+    aspect-ratio: 1;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: #fafcfb;
+    font-size: 0.75rem;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .jump-cell.answered-correct { background: #d4ecdc; border-color: var(--correct); }
+  .jump-cell.answered-wrong { background: #f8d7d2; border-color: var(--wrong); }
+  .jump-cell.current { outline: 2px solid var(--primary); }
+  details summary {
+    cursor: pointer;
+    color: var(--primary-dark);
+    font-size: 0.85rem;
+    margin-top: 6px;
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <h1>Farmatsevtik ishlab chiqarish moduli</h1>
+    <p>2-kurs MS yo'nalishi · 2025-2026 o'quv yili, 4-semestr · Test savollari</p>
+  </header>
+
+  <div class="top-bar">
+    <div class="progress-wrap">
+      <div class="progress-label" id="progressLabel">Savol 1 / 273</div>
+      <div class="progress-bar"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
+    </div>
+    <div class="score-box" id="scoreBox">To'g'ri: 0 / 0</div>
+  </div>
+
+  <div class="controls-row">
+    <select id="jumpSelect"></select>
+    <button id="shuffleBtn">🔀 Aralashtirish (savol+javob)</button>
+    <button id="resetBtn">↺ Boshidan</button>
+    <button class="primary" id="reviewBtn">📋 Javoblar ro'yxati</button>
+  </div>
+
+  <div class="card" id="quizCard"></div>
+
+  <details id="jumpDetails" style="display:none;">
+    <summary>Barcha savollarga o'tish (rang: yashil=to'g'ri, qizil=xato)</summary>
+    <div class="jump-grid" id="jumpGrid"></div>
+  </details>
+</div>
+
+<script>const quizData = [
+{"q":"Ezib maydalaydigan va urib ishqalaydigan maydalagichlarga qaysi tegirmonlar kiradi?","a":["Ezib maydalaydiganlarga jo‘vali, urib maydalaydiganlarga diskli, zoldirli, bolg‘achali va havo oqimida ishlaydigan tegirmonlar kiradi","Ezadiganlarga jo‘vali, yugirgich (begunu), zoldirli, urib maydalaydiganlarga likopchali (diskli) va zoldirli tegirmonlar kiradi","Ezib maydalaydiganlarga jo‘vali, yugirgich (begunu), zoldirli, bolg‘achali, urib maydalaydiganlarga diskli tegirmonlar kiradi","Ezib maydalaydiganlarga bolg‘achali, jo‘vali, urib ishqalaydiganlarga zoldirli tegirmonlar kiradi"]},
+{"q":"Mayda zarracha (kukun) gacha maydalaydigan qanday tegirmonlarni bilasiz?","a":["Zoldirli, vibratsion, havo oqimida ishlaydigan va kolloid tegirmonlar","Jo‘vali, yugirgich (begunu), zoldirli, havo oqimida ishlaydigan tegirmonlar","Zoldirli, vibratsion, havo oqimida ishlaydigan tegirmonlar","Dezintegratorlar, dismembratorlar, eksselsior tegirmonlar"]},
+{"q":"Zoldirli tegirmonlarning ishlab chiqarish unumdorligi nimaga bog‘liq?","a":["Barabanning ichki diametriga va do‘mbirani aylanish tezligiga bog‘liq","Barabanning hajmiga bog‘liq","Do‘mbiraning aylanish tezligiga bog‘liq","Barabanning tashqi diametri va do‘mbiraning aylanish tezligiga bog‘liq."]},
+{"q":"Farmastevtika sanoatida sex tushunchasi –….?","a":["Ishlab chiqarishning asosiy bo‘limi bo‘lib, bir xil turdagi jarayonlarni bajarilishi yoki bir xil turdagi mahsulotni ishlab chiqarishga asoslangan holati","Ishlab chiqarishning asosiy bo‘limi bo‘lib, texnologik jarayonlarni olib borilishini nazorat qilishga asoslangan holati","Ishlab chiqarishning asosiy bo‘limi bo‘lib, mahsulotning sifatini tahlil qilishga asoslanganligi","Ishlab chiqarishning asosiy bo‘limi bo‘lib, xom ashyo va yordamchi materiallarni sifatini tahlil qilishga asoslanganligi"]},
+{"q":"Oraliq mahsulot nima…?","a":["Bir yoki bir necha texnologik bosqichlardan o‘tgan yarim tayyor mahsulot","Texnologik bosqichlarning oxirgi mahsuloti","Dastlab kimoddalar bo‘lib, qayta ishlash uchun qo‘llaniladi","Dori shakli tarkibiga kam o‘zgargan holda kiritiladi"]},
+{"q":"Farmatsevtika sanoatida ishlatiladigan dastgohlar qanday talablarga javob berishi kerak?","a":["Sanitariya va gigiyena talablariga qat'iy rioya qiladigan, bakterial, mexanik yoki kimyoviy ifloslanish va dori preparatlarining parchalanishini oldini olishi kerak","Sanitariya talablariga qat'iy rioya qiladigan, bakterial, mexanik yoki kimyoviy ifloslanish va dori preparatlarining parchalanishini oldini olishi kerak","Gigiyena talablariga qat'iy rioya qiladigan, bakterial, mexanik yoki kimyoviy ifloslanish va dori preparatlarining parchalanishini oldini olishi kerak","Sanitariya va gigiyena talablariga qat'iy rioya qiladigan, kimyoviy ifloslanish va dori preparatlarining parchalanishini oldini olishi kerak"]},
+{"q":"Korxona statusiga ega, ma’lum qism ishlab chiqarish jarayonini boshqaruvchi hujjat, bu-?","a":["Sanoat yo‘riqnomasi","Dalolatnoma","Bayonnoma","Buyruq"]},
+{"q":"Reglament standartidan qanday farqlanadi?","a":["Standart xom ashyo va tayyor mahsulot sifatini belgilaydi, reglament esa texnologik ishning boshqarilish ketma-ketligini belgilaydi","Farqlanmaydi","Reglament qonun kuchiga ega, standart esa aksincha","Reglament tayyor mahsulotlarni turg‘unligini belgilaydi, standart esa aksincha"]},
+{"q":"Reglament o‘z tarkibiga quyidagi bo‘limni olmaydi","a":["Tayyor mahsulotning klinik tekshiruvlari natijalarini","Tayyor mahsulot ta’rifini","Ishlab chiqarishning kimyoviy tasvirini","Ishlab chiqarishni nazorat qilishni"]},
+{"q":"Farmatsevtik ishlab chiqarishda ishlatiladigan korxona standartlar qatorini ko’rsating?","a":["Reglament, korxona farmakopeya maqolasi","Davlat standarti, vaqtinchalik farmakopeya maqolasi","Davlat farmakopeyasi, vaqtinchalik farmakopeya maqolasi","Davlat standarti, davlat farmakopeyasi"]},
+{"q":"Toza xonalar sinfi qanday harflar bilan belgilanadi?","a":["A, B, C, D","C,D,B,g","C,A,D,f","D, A, C, G"]},
+{"q":"Farmatsevtik ishlab chiqarishni tashkil qilish nimani o’rgatadi?","a":["Dori vositalarini ishlab chiqarish jarayonlarini rejalashtirish va boshqarishni","Dorilarni chakana sotishni","Dorilarni klinik sinovdan o’tkazishni","Dorilarni rekalama qilishni"]},
+{"q":"Farmatsevtik korxonanaing asosiy maqsadi nima?","a":["Sifatli, xavfsiz va samarali dori ishlab chiqarish","Importni kamaytirish","Dorilarni chakana sotishni","Raqobatchilarni yengish"]},
+{"q":"Kalibrlash nimaga xizmat qiladi?","a":["Asboblarning aniqligini tekshirishga","Mahsulotni qadoqlashga","Dorilarni aralashtirishga","Qadoqlashga"]},
+{"q":"Farmatsevtik korxona tuzilmasiga nimalar kiradi?","a":["Ishlab chiqarish, sifat nazorati, ombor, laboratoriya","Faqat dorixona bo’limlari","Faqat marketing xolati","Ishlab chiqarish sexlari bilan omborxona kiradi"]},
+{"q":"Omborxonada qanday sharoit muhim?","a":["Harorat va namlik","Yorug’lik","Shovqin","Reklama"]},
+{"q":"Qadoqlashning asosiy vazifasi nimadan iborat?","a":["Mahsulotni himoyalash va ma’lumot berish uchun","Saqlashni uzaytirish","Saqlashga xalaqit beradi","Reklama va narxini oshirish uchun"]},
+{"q":"Ishlab chiqarishda sanitariya qoidalari nima uchun xizmat qiladi?","a":["Ifloslanishni oldini olish","Xodimlarni jazolash","Ish vaqtini qisqartirish","Xarajatni oshirish"]},
+{"q":"Farmatsevtik ishlab chiqarishda SOP nima?","a":["Standart operatsion protsedura","Hisobot berish","Shartnoma","Reja va bayonnomasi"]},
+{"q":"F.I.Ch.korxonasida texnologik intizom deganda nimani tushuniladi?","a":["Belgilangan jarayonlarga qat’iy rioya qilish","Ishchi xodimlarning kiyimi","Dam olish vaqti","Nazorat bo’lmasligi"]},
+{"q":"Dori vositasining yaroqlilik muddati nimani bildiradi?","a":["Mahsulotni sifatini saqlash vaqtini","Mahsulotni ishlab chiqarilgan vaqtini","Mahsulotni qadoqlangan sanasini","Mahsulotni sotilgan sanasini"]},
+{"q":"ISO standartlari nimaga qaratilgan?","a":["Mahsulot sifatini boshqarishga qaratilgan","Mahsulotni ishlab chiqarilgan vaqtini","Mahsulotni qadoqlangan sanasini","Mahsulotni sotilgan sanasiga qaratilgan"]},
+{"q":"Farmatsevtik ishlab chiqarishda hujjatlashtirish nima uchun muhim?","a":["Jarayonlarni isbotlash va nazorat qilish","Jarayonlarda keraksiz qog’ozlarni kamaytirish","Jarayonlarda kerakli qog’ozlarni ko’paytirish","Jarayonda ishni sekinlashtirish yoki tezlashtiradi"]},
+{"q":"Farmatsevtik korxonada kadrlar tayyorlash nimaga kerak?","a":["Sifatli mahsulot ishlab chiqarish uchun","Ish vaqtini oshirish uchun","Nazoratni kamaytirish uchun","Faqat diplomni tasdiqlash uchun"]},
+{"q":"Farmatsevtik ishlab chiqarishda ventilyatsiyaning asosiy vazifasi nima?","a":["Havo tozaligi va gigiyenani ta’minlash","Elektr energiyasini tejash","Ish vaqtini qisqartirish","Jihozlarni ishlatishdan so’ng so’vutishni"]},
+{"q":"Ventilyatsiya tizimi qaysi xafvni kamaytiradi?","a":["Mikrobiologik va chang bilan ifloslanishni","Moliyaviy xafv xatarni","Soliq xavfini","Mexanik, texnik buzilishlarni"]},
+{"q":"GMP talablariga ko’ra ventilyatsiya nima uchun muhum?","a":["Mahsulot sifatini saqlash uchun","Dizayn uchun","Reklama uchun","Qadoqlash uchun"]},
+{"q":"Toza xonalar (clean room)da ventilyatsiyaning roli qanday?","a":["Havo tozaligi sinfini saqlash","Shovqinni kamaytirish","Haroratni oshirish","Namlikni oshirish"]},
+{"q":"Ventilyatsiya orqali qaysi omillar nazorat qilinadi?","a":["Harorat, namlik va chand miqdori","Shovqin xolati","Xodimlarni ozadalikka e’tibori","Faqat yorug;lik va narx xolatiga"]},
+{"q":"Notog’ri ventilyatsiya nimaga olib kelishi mumkin?","a":["Mahsulot ifloslanishiga olib keladi","Qadoqlash yaxshilanishiga","Xarajat kamayishiga","Ishni tezlashishiga olib kelishi mumkin"]},
+{"q":"Filtrlangan xavo nima uchun kerak?","a":["Mikroorganizmlar va changni ushlab qolish uchun","Xonani sovitish uchun","Hid berish uchun","Xavoni tez aylanishi uchun"]},
+{"q":"Farmatsevtik ishlab chiqarishda havo oqimi qanday bo’lishi kerak?","a":["Nazorat qilinadigan va yo’naltirilgan bo’lishi kerak","Yonaltirish xar xil xolatda","Tartibsiz xolatda","Kuchli teskari xolatda yo’naltirilgan bo’lishi kerak"]},
+{"q":"Ventilyatsiya tizimini muntazam tekshirish nima uchun zarur?","a":["Barqaror va xavfsiz ishlab chiqarishni ta’minlash uchun zarur","Mahsulotni qog’oz variantini oshirish uchun","Jarimani kamaytirish va tekshiruv olib borish uchun","Reklama va ma’lumotlar uchun"]},
+{"q":"Tozalik protokoli nimani belgilaydi?","a":["Tozalash va dezinfeksiya qilish tartibini belgilaydi","Mahsulot narxini va tozaligini belgilydi","Ish vaqtini belgilaydi","Jihozlarni ta’mirlash va tozaligini belgilaydi"]},
+{"q":"Tozalik protokoli qaysi hujjat turiga kiradi?","a":["SOP (standart operatsion protsedura) hujjat turiga kiradi","Hisobot hujjatlariga kiradi","Reja va loyihalashtirish hujjatlariga kiradi","Shartnoma hujjatlariga kiradi"]},
+{"q":"Korxona standartlariga qaysi standartlar kiradi?","a":["KFM, Reglamentlar","GMP, Davlat farmakopeyasi","Davlat farmakopeyasi","Reglament, Davlat farmakopeyasi,UF"]},
+{"q":"Xalqaro standartlariga qaysi standartlar kiradi?","a":["GMP, GxP, GLP, GDP","GMP, Davlat farmakopeyasi","Davlat farmakopeyasi GDP","Reglament, Davlat farmakopeyasi, GLP"]},
+{"q":"Barcha texnologik jarayonlardan qadoqlash va jihozlash bjsqichlaridan o‘tgan mahsulot nima deb ataladi?","a":["Tayyor mahsulot","Dori shakli","Sintetik modda","Xomashyo"]},
+{"q":"GMP qanday hujjat?","a":["standart tibbiyot ehtiyojidagi dori vositalari ishlab chiqarishni va ularni sifatini nazorat qilish hujjatidir.","tibbiyot ehtiyojidagi dori vositalari ishlab chiqarishni va ularni sifatini nazorat qilish hujjatidir.","tibbiyot amaliyotida qo‘llaniladigan dori vositalarini ishlab chiqarish jarayoni nazoratini umumiy boshqaruv qoidalari hisoblanadi.","farmasevtika maxsulotlarini ro‘yxatdan o‘tkazish uchun tuzilgan xujjatlar va standartlar majmuasi"]},
+{"q":"Yarim tayyor mahsulot qanday mahsulot?","a":["Dori vositasi bo‘lishdan avval, qisman ishlov berilgan xom ashyo yoki dori moddasi.","Qisman ishlov berilgan xom ashyo yoki dori moddasi.","Dori vositasi tayyorlash jarayonida qisman ishlov berilgan xom ashyo yoki dori moddasi.","Dori vositasi bo‘lishdan avval, qisman ishlov berilgan xom ashyo"]},
+{"q":"Ishlab chiqarishga litsenziyasi bo‘lgan korxona egasi nimalarga javobgardir?","a":["Dori vositalarini ro‘yxatdan o‘tkazilgan, litsenzion hujjatlar talabalariga mosligi, javob berishi kerak.","Dori vositalarini ishlatilishi ro‘yxatdan o‘tkazilgan, litsenzion mosligi, ulardan foydalanilganda natija berishi javob berishi kerak.","Dori vositalarini ishlatilishi o‘tkazilgan, talabalariga mosligiga javob berishi kerak.","Dori vositalarini ishlatilishi litsenzion talabalariga mosligi, ulardan foydalanilganda zararsiz bo‘lishiga javob berishi kerak."]},
+{"q":"Yildan-yilga sanoat ishlab chiqarish korxonalari necha foizga oshib bormoqda?","a":["10%","15%","20%","25%"]},
+{"q":"Farmatsevtik ishlab chiqarishda GMP qanday standartga kiradi?","a":["Xalqaro standart","Ichki standart","Mahalliy standart","Davlat standarti"]},
+{"q":"Farmatsevtik ishlab chiqarish korxonani loyihalashda nimaga e’tibor beriladi?","a":["Farmatsevtik ishlab chiqarish korxonani loyihalashda tanlab olingan joy barcha talablarga javob berishini","Farmatsevtik ishlab chiqarish korxonani loyhalashda tanlab olingan joy tekistligiga","Farmatsevtik ishlab chiqarish korxonani loyihalashda tanlab olingan joy aholiga yaqin bo‘lishligi","Farmatsevtik ishlab chiqarish korxonani loyihalashda me’yoriy texnik xujjatlar tuzib, ular asosida sifat tizimini tashkil etishiga."]},
+{"q":"Farmatsevtik ishlab chiqarish korxonani loyihalash nimaga asosan loyihalanadi?","a":["Farmatsevtik ishlab chiqarish korxonani loyihalash ishlab chiqariladigan dori vositasini hajmiga qarab","yuqori darajada bilimdon xodimlar va texnik vositalar bilan ta’minlanishiga.","dori vositalari tayyorlashda ishlatiladigan barcha jihozlarga qarab","yordamchi texnik vositalar bilan ta’minlanishiga."]},
+{"q":"Farmatsevtik ishlab chiqarishni loyihalashda nima asos bo’ladi?","a":["Dori vositasi","Iqtisodiy jarayon","Tahlil","texnik vosita"]},
+{"q":"Farmatsevtik ishlab chiqarishni loyihalashda asosiy ma’lumotlarga nimalar kiradi? (qurilish)","a":["Qurilish uchun taxminiy xudud","Iqtisodiy baho","Sifat","Yordamchi ishlar"]},
+{"q":"Farmatsevtik ishlab chiqarishni loyihalashda asosiy ma’lumotlarga nimalar kiradi? (nomenklatura)","a":["Tayyor maxsulot nomenklaturasi","Tashqi omil","Fizikaviy tahlil","Texnik jarayon"]},
+{"q":"Farmatsevtik ishlab chiqarishni asosiy moddalariga nimalar kiradi?","a":["Xom ashyo","Qadoqlash","Saqlash","Texnik modda"]},
+{"q":"Farmatsevtik ishlab chiqarishni loyihalashda asosiy ma’lumotlarga nimalar kiradi? (hamkorlik)","a":["Korxonalar bilan hamkorlik","Iqtisodiy jarayon","Tahlil texnik vosita","Texnik vosita tahlil"]},
+{"q":"Farmatsevtik ishlab chiqarishni loyihalashda asosiy ma’lumotlarga nimalar kiradi? (kapital)","a":["Kapital qo’yilmalarning taxminiy hajmi","Iqtisodiy capital","Tahlil capital","Texnik kapital"]},
+{"q":"Farmatsevtik ishlab chiqarishni loyihalashda qaysi standartga asoslanadi?","a":["GMP","GLP","GDP","GPP"]},
+{"q":"Farmatsevtik ishlab chiqarishda GMP ni oddiy qoyidalari nimaga asoslanadi? (ko'rsatma)","a":["Ko‘rsatmalardan chetga chiqishga yo‘l qo‘yilmaydi.","Ko‘rsatmalardan chetga chiqishga yo‘l qo‘yiladi","Ko‘rsatmalardan yo‘l qo‘yiladi chetga chiqishga","Ko‘rsatmalarda yo‘l qo‘yiladi"]},
+{"q":"Farmatsevtik ishlab chiqarishda GMP ni oddiy qoyidalari nimaga asoslanadi? (ong va xotira)","a":["Ongga va xotiraga asoslangan holda hech narsa qilib bo‘lmaydi","Xotiraga asoslangan holda ishlab chiqarish mumkin","Ongga asoslangan holda ishlab chiqarish mumkin","O‘ziga asoslangan holda ishlab chiqarish mumkin"]},
+{"q":"Farmatsevtik ishlab chiqarishda yo‘riqnoma bu -..?","a":["Metodologiya, protsedura, muayyan turdagi jarayonlarni bajarish bo‘yicha ko‘rsatmalarni o‘z ichiga olgan hujjat","Jarayonlar bo‘yicha ko‘rsatmalarni o‘z ichiga olgan hujjat","Metodologiya, protsedura, muayyan turdagi jarayonlar","Bajarish bo‘yicha ko‘rsatmalarni olgan hujjat"]},
+{"q":"Farmatsevtik ishlab chiqarishda GMP ni oddiy qoydalari nimaga asoslanadi? (og'zaki buyruq)","a":["Og‘zaki buyruqlarga roya qilinishiga yo‘l qo‘yilmaydi","Og‘zaki buyruqlarga roya qilinishiga yo‘l qo‘yiladi","Sex boshlig‘i buyruqlarga roya qilinadi","Buyruqlarga roya qilinishiga yo‘l qo‘yiladi"]},
+{"q":"Farmatsevtik ishlab chiqarishda ko‘rsatma bu -","a":["Korxonada qo‘llaniladigan ko‘rsatmalar va standartlarning tavsiya etilgan ro‘yxati","Korxonada qo‘llaniladigan usullar va standartlarning tavsiyasi","Korxonada qo‘llaniladigan standartlarning tavsiya etilgan ro‘yxati","Korxonada qo‘llaniladigan usullarning tavsiya etilgan ro‘yxati"]},
+{"q":"Farmatsevtik ishlab chiqarishda ko‘rsatma bu -..? (xom ashyo tortish)","a":["Xom ashyoni tortish va tarqatish bo‘yicha","Xom ashyoni sexdan tashqarida tortish va tarqatish bo‘yicha","Xom ashyoni sexdan tashqarida maydalash va tarqatish bo‘yicha","Xom ashyoni sexdan tashqarida aralashtirish va tarqatish bo‘yicha"]},
+{"q":"Farmatsevtik ishlab chiqarishda ko‘rsatma bu -….? (bitta zona)","a":["Bitta zonada turli xil mahsulotlar ishlab chiqarish bo‘yicha","Bitta zonada xom ashyo va substantsiyalarni ishlab chiqarish bo‘yicha","Xom ashyoni sexdan tashqarida maydalash va tarqatish bo‘yicha","Substantsiyalarni sexdan tashqarida aralashtirish va tarqatish bo‘yicha"]},
+{"q":"Farmatsevtik ishlab chiqarishda ko‘rsatma bu -….? (gigiena)","a":["Xodimlar uchun shaxsiy gigiena qoidalari","Xodimlar uchun soch olish gigiena qoidalari","Xodimlar uchun soqol olish gigiena qoidalari","Xodimlar uchun soch va saqol olish gigiena qoidalari"]},
+{"q":"Farmatsevtik ishlab chiqarish korxonani tashkil etuvchi asosiy xujjat qaysi?","a":["MChJ ustavi","MTH,KFM","Reglament","Ko‘rsatma"]},
+{"q":"Farmatsevtik ishlab chiqarishni tashkil etuvchi asosiy xujjat qaysi?","a":["Litsenziya","Reglament","yo‘riqnoma","ko‘rsatma"]},
+{"q":"Farmatsevtik ishlab chiqarishda texnologik jarayoni amalga oshiruvchi xujjat qaysi?","a":["Reglament","Litsenziya","Yo‘riqnoma","Ko‘rsatma"]},
+{"q":"Farmatsevtik ishlab chiqarishda ichki hujjatlarga qaysilari kiradi?","a":["KFM, reglament","FM, VFM","VFM, DFM","DFM, FM"]},
+{"q":"Farmatsevtik ishlab chiqarishda tashqi hujjatlarga qaysilari kiradi?","a":["PF,VM qarorlqri,SSQV buyruqlari","FM, PF,VM qarorlqri,SSQV buyruqlari","VFM, PF,VM qarorlqri,SSQV buyruqlari","DFM, PF,VM qarorlqri,SSQV buyruqlari"]},
+{"q":"Farmatsevtik ishlab chiqarishga ruxsat qaerdan olinadi?","a":["SSV dan","VM dan","SSV, shaxar hokimiyatidan","SSV dan, tuman hokimiyatidan"]},
+{"q":"Farmatsevtik ishlab chiqarishda VFM MH hujjat sifatida ishlatiladimi?","a":["VFM ishlatilmaydi","VFM ishlatiladi","VFM tsexda ishlatiladi","VFM tsexda ishlatilamaydi"]},
+{"q":"Farmatsevtik ishlab chiqarishda KFM MH hujjati kim tamonidan imzolanadi?","a":["Korxona raxbari","Korxona tsex boshlig‘i","Korxona bo‘lim boshliqlari","Korxona texnologlari"]},
+{"q":"Farmatsevtik ishlab chiqarishda yo‘riqnomalar kim tamonidan beriladi?","a":["Korxona sex boshlig‘i","Korxona raxbari","Injener mexanik","Labaratoriya"]},
+{"q":"Farmatsevtik ishlab chiqarishda ko‘rsatmalar kim tamonidan beriladi?","a":["Korxona sex boshlig‘i","Korxona raxbari","Injener mexanik","Labaratoriya"]},
+{"q":"Korxona rahbari dori vositalari ishlab chiqarishda qanday ma’lumotga ega bo‘lishi lozim?","a":["Korxona rahbari dori vositalari ishlab chiqarish bilan bog‘liq bo‘lgan ma’lumotga va ish tajribasiga ega bo‘lishi lozim","Korxona rahbari dori vositalari bog‘liq bo‘lgan ma’lumotga ega bo‘lishi lozim","Korxona rahbari ishlab chiqarish bog‘liq bo‘lgan ish ega bo‘lishi lozim","Korxona rahbari ish tajribasiga ega bo‘lishi lozim"]},
+{"q":"Korxona rahbari nimalarga javobgar?","a":["Ishlab chiqarish masalalariga, sifat nazorati, mahsulotni sotishga javobgar","Ishlab chiqarish masalalariga javobgar","Ishlab chiqarish masalalariga, sifat nazorati javobgar","Ishlab chiqarish mahsulotni sotishga javobgar"]},
+{"q":"Ishlab chiqarish rahbarining vazifasiga quyidagilar kiradi-…? (texnologik hujjat)","a":["Yaxshi sifatli tayyor mahsulot olish uchun ishlab chiqarishni texnologik hujjatlar va «Qoidalar» talablariga muvofiq tashkil qilish","Yaxshi sifatli tayyor mahsulot olish uchun ishlab chiqarishni texnologik hujjatlar tashkil qilish","Mahsulot olish uchun ishlab chiqarishni qoidalar talablariga muvofiq tashkil qilish","Mahsulot olish uchun ishlab chiqarishni texnologik talablariga muvofiq tashkil qilish"]},
+{"q":"Ishlab chiqarish rahbarining vazifasiga quyidagilar kiradi-….? (qo'llanma)","a":["Ishlab chiqarish jarayonini bosqichma-bosqich nazoratini o‘tkazish bo‘yicha ishlab chiqarish qo‘llanmasini tasdiqlash va unga qat’iyan rioya qilishni ta’minlash","Ishlab chiqarish jarayonini o‘tkazish bo‘yicha ishlab chiqarish qo‘llanmasini tasdiqlash va unga qat’iyan rioya qilishni ta’minlash","Ishlab chiqarish jarayonini o‘tkazish bo‘yicha ishlab chiqarish qo‘llanmasini qat’iyan rioya qilishni ta’minlash","Ishlab chiqarish o‘tkazish bo‘yicha ishlab chiqarish qo‘llanmasini tasdiqlash va unga qat’iyan rioya qilishni ta’minlash"]},
+{"q":"Ishlab chiqarish bosqichi - bu ...?","a":["Xom ashyo va yordamchi modda aralashmalarini tayyor mahsulotni shakllantirishga olib keladigan texnologik jarayonllar ketma – ketligi;","Texnik xizmat ko'rsatish bilan bog'liq texnologik jarayonning bir qismi;","Ilmiy asoslangan maqsadga muvofiq harakatlarni o'z ichiga olgan ishlab chiqarish;","Tayyor mahsulotni shakllantirishga olib keladigan texnologik to'plami."]},
+{"q":"Dori vositalarini ishlab chiqarishda boshlang‘ich materiallar nechiga bo’linadi?","a":["2 ta","4 ta","6 ta","8 ta"]},
+{"q":"Faol farmatsevtik modda bu-…?","a":["Substantsiya","Yordamchi modda","Suyuq modda","Qattiq modda"]},
+{"q":"2024 yil dekabr holatiga ko’ra farmatsevtika mahsulotlarini ishlab chiqarishda nechta mahalliy korxonalar faoliyat yuritmoqda?","a":["249 ta farmatsevtik korxona","158 ta korxona","200 ta farmatsevtik korxona","106 ta korxona"]},
+{"q":"GLP nima bu-….?","a":["Zarur labaratoriya amaliyoti","Zarur dorixona amaliyoti","Zarur saqlash amaliyoti","Zarur klinik amaliyoti"]},
+{"q":"Xom – ashyo bu-…?","a":["Substansiya, dorivor o‘simlik, yordamchi modda","Dorivor o‘simlik, yarim tayyor mahsulot","Substansiya, yarim tayyor mahsulot","Yarim tayyor mahsulot, qadoqlash idish"]},
+{"q":"Materiallarga bu-..?","a":["Yordamchi va tayyor mahsulotlarni o‘rash uchun mo‘ljallangan materiallar–dori moddasi bilan bevosita ta’sirlashadigan","Mahsulotlarni o‘rash uchun –dori moddasi bilan bevosita ta’sirlamaydigan","Yordamchi birlamchi materiallar, falga qog’ozlar","Tayyor mahsulotlarni – dori moddasi bilan ta’sirlashadigan moddalar"]},
+{"q":"Birlamchi materiallar nimalar kiradi?","a":["Dori moddasi bilan bevosita ta’sirlashadigan, ampula, bankalar, tublar, blisterlar","Yordamchi va tayyor mahsulotlarni, qopqoqlar, tublar, blisterlar","Yordamchi va qopqoqlar, tublar, blisterlar","Dori moddasi ta’sirlashadigan karnonlar, bankalar, qopqoqlar"]},
+{"q":"Ikkilamchi materiallarga nimalar kiradi?","a":["Kartonlar, plenkalar, sashe paketlar kiradi","Yordamchi va tayyor mahsulotlarni, qopqoqlar, tublar","Dori moddasi bilan bevosita ta’sirlashadigan idishlar","Dori moddasga ta’sirlashadigan bankalar, qopqoqlar"]},
+{"q":"Saqlash rejimi bu-..?","a":["Tovarlarning saqlanishini ta'minlaydigan iqlimiy va sanitariya-gigiyenik talablar to'plami","Qopqoqlar saqlanishini ta'minlaydigan iqlimiy -gigiyenik talablar to'plami","Tovarlarning saqlanishini ta'minlaydigan talablar to'plami","Bankalar va tovarlarningni ta'minlaydigan -gigiyenik to'plami"]},
+{"q":"Farmatsevtik dori vositalarini saqlash omborxona maydoni qancha kvadrat metrdan kam bo'lmasligi kerak?","a":["200 metrdan kam bo'lmasligi kerak","190 metrdan kam bo'lmasligi kerak","185 metrdan kam bo'lmasligi kerak","150 metrdan kam bo'lmasligi kerak"]},
+{"q":"Farmatsevtik dori vositalarini saqlash omborxonalarga qanday talablar qo’yiladi? (maydon/foiz)","a":["Ombor maydoni ikki yuz kvadrat metrdan ortiq bo'lishi kerak va 75% tibbiy buyumlarni saqlash uchun ishlatilishi kerak","Ombor maydoni uch yuz kvadrat metrdan ortiq bo'lishi kerak va 65% tibbiy buyumlarni saqlash uchun ishlatilishi kerak","Ombor maydoni yuz kvadrat metrdan ortiq bo'lishi kerak va 55% tibbiy buyumlarni saqlash uchun ishlatilishi kerak","Ombor maydoni besh yuz kvadrat metrdan ortiq bo'lishi kerak va 85% tibbiy buyumlarni saqlash uchun ishlatilishi kerak"]},
+{"q":"Farmatsevtik dori vositalarini saqlash omborxonalarga qanday talablar qo’yiladi? (harorat)","a":["Omborda saqlanadigan dori vositalarining xususiyatlariga qarab haroratni taminlash kerak","Omborda saqlanadigan dori vositalarining soniga qarab haroratni taminlash kerak","Omborda saqlanadigan dori vositalarining saqlanishiga qarab haroratni taminlash kerak","Omborda saqlanadigan dori xususiyatlariga ko’pligiga qarab haroratni taminlash kerak"]},
+{"q":"Farmatsevtik dori vositalarini saqlash omborxonalarni qanday jihozlangan bo'lishi kerak?","a":["Dori-darmonlarni saqlash uchun javonlar, muzlatgichlar, shamollatish va yoritish uskunalari","Saqlash uchun, muzlatgichlar, shamollatish,kartonlar, yoritish uskunalari","Dori-darmonlarni yo’laklari, har – xil idishlar, telefonlar,muzlatgichlar","Dori- javonlar, yo’l xaritalari, salafan materiallar, temir eshiklar, yoritish uskunalari"]},
+{"q":"Pharma Park farmasevtika klasteri Oʻzbekiston Respublikasi Prezidenti Shavkat Mirziyoyevning nechanchi yilgi qaroriga mavofiq tashkil qilindi?","a":["2021 yil 27 fevral","2019 yil 22 dekabr","2020 yil 17 dekabr","2020 yil 28 dekabr"]},
+{"q":"Farmatsevtik dori vositalarini saqlash omborxona binolarining balandligi nech metr bo’lish kerak?","a":["4 metr bo’lish kerak","2 metr bo’lish kerak","1 metr bo’lish kerak","3 metr bo’lish kerak"]},
+{"q":"Reglament tarkibiga qaysi natijalar kiritilmaydi?","a":["Klinik tekshiruv natijalarini","Tayyor mahsulot ta’rifini","Ishlab chiqarishning kimyoviy tasvirini","Ishlab chiqarishni nazorat qilishni"]},
+{"q":"Farmatsevtik dori vositalarini saqlash omborxona binolarining balandligi necha metr bo’lish kerak? (2)","a":["6 metr bo’lish kerak","16 metr bo’lish kerak","17 metr bo’lish kerak","13 metr bo’lish kerak"]},
+{"q":"Farmatsevtik dori vositalarini saqlashda omborxona binolarining balandligi necha metrgacha bo’lish kerak?","a":["12 metr bo’lish kerak","13 metr bo’lish kerak","14 metr bo’lish kerak","15 metr bo’lish kerak"]},
+{"q":"Farmatsevtik dori vositalari uchun beriladigan standartlar bu-…?","a":["Davlat farmakopeyasi, korxona farmakopeya maqolasi, farmakopeya maqolasi, davlat standarti","Davlat standarti, tarmoq standarti, vaqtinchalik farmakopeya maqolasi","Reglament, davlat farmakopeyasi, vaqtinchalik farmakopeya maqolasi, farmakopeya maqolasi","Vaqtinchalik farmakopeya maqolasi, davlat farmakopeyasi"]},
+{"q":"Reglament standartdan qanday farqlanadi? (2)","a":["Standart xom ashyo va tayyor mahsulot sifatini belgilaydi, reglament esa texnologik ishning boshqarilish ketma-ketligini belgilaydi","Mahsulot sifatini belgilaydi, reglament esa texnologik ishning boshqarilish ketma-ketligini belgilaydi","Standart xom ashyo va tayyor mahsulot sifatini belgilaydi, reglament esa texnologik ishning boshqarilishi","Standart xom ashyo sifatini belgilaydi, reglament esa boshqarilish ketma-ketligini belgilaydi"]},
+{"q":"GMP birinchi bo'lib qaysi davlatda joriy etildi?","a":["AQSh davlatida","Rossiya davlatida","Angiliya davlatida","Germaniya davlatida"]},
+{"q":"GMP nechanchi yilda tashkil etildi?","a":["1962-yilda","1920-yilda","1974-yilda","1832-yilda"]},
+{"q":"Farmatsevtik ishlab chiqarish korxonalarda dori vositalarini qaysi hujjat asosida ishlab chiqariladi?","a":["Reglament asosida","JSST talablari asosida","Retsept asosida","ko'rsatmalar asosida"]},
+{"q":"Farmatsevtik korxonalarda dori vositalarini ishlab chiqarish uchun farmakopeya qo’mitasiga qaysi hujjat taqdim etiladi?","a":["KFM","JSST talablari","Retsept","ko'rsatmalar"]},
+{"q":"Farmatsevtik korxonalarda dori vositalarini ishlab chiqarish uchun farmakopeya qo’mitasiga qaysi hujjatlarni tasdiqlaydi?","a":["KFM","JSST talablari","retsept","ko'rsatmalar"]},
+{"q":"Farmatsevtik korxonalarda dori vositalarini ishlab chiqarish KFM hujjatlarni qaysi qo’mita tasdiqlaydi?","a":["Farmakopeya qo’mitasi","Korxona bo’limlari","Farmakologiya qo’mitasi","Korxona laboratoriyasi"]},
+{"q":"Farmatsevtik ishlab chiqarish korxonalarda binolarni shamollatish qanday amalga oshiriladi?","a":["Ventilyatsiya asosiida","Oddiy shamollatish","Qisman shamollatish","Tabbiy shamollatish"]},
+{"q":"Dori vositalarining tibbiy buyumlari davlat reestri bu-…?","a":["Rasmiy hujjat bo’lib,u tibbiyot amaliyotida qo’llashga ruxsat etilgan dori vositalari va tibbiy buyumlar ro’yxati.","Rasmiy hujjat bo’lib,u tibbiyot amaliyotida qo’llashga ruxsat etilgan dori vositalari ro’yxati.","Rasmiy hujjat bo’lib,u tibbiyot amaliyotida qo’llashga ruxsat etilgan tibbiy buyumlar ro’yxati.","Tibbiyot amaliyotida qo’llashga ruxsat etilgan rasmiy hujjat va tibbiy buyumlar ro’yxati."]},
+{"q":"Farmakopeya maqolasi qanday turlarga bo’linadi?","a":["Davlat Farmakopeya maqolasi, Korxona Farmakopeya maqolasi va Vaqtinchalik Farmakopeya","Doimiy Farmakopeya maqolasi, Korxona Farmakopeya maqolasi","Korxona Farmakopeya maqolasi, Doimiy Farmakopeya maqolasi","Shaxsiy Farmakopeya maqolasi, Doimiy Farmakopeya maqolasi"]},
+{"q":"Farmatsevtik ishlab chiqarishda substansiya bu-…?","a":["Faol moddalar","Tayyor dori vositalari","Kosmetik dori vositalari","Parafarmatsevtik mahsulot."]},
+{"q":"Farmatsevtik ishlab chiqarishda faol moddalarni nima deb ataladi?","a":["Substansiya","Faol moddalar","Kosmetik moddalar","Yordamchi mahsulot."]},
+{"q":"Bir xil sharoitda, bir xil xom ashyodan bir vaqtning o‘zida olingan mahsulot yig‘indisi, bu…?","a":["Tayyor mahsulot","Partiya","Chiqindi","Seriya"]},
+{"q":"Dori preparatining ma’lum vaqt oralig‘ida o‘zining xossalarini to‘liq saqlashi holati, bu..?","a":["Turg‘unlik","Biosamaradorlik","Validatsiya","Texnika"]},
+{"q":"Yordamchi materiallar bu –…?","a":["tayyor mahsulot ishlab chiqarishda foydalaniladigan biroq, alohida dori sifatida foydalanishga mo‘ljallanmagan modda yoki materiallar","tayyor mahsulot ishlab chiqarishda foydalaniladigan biroq, dori sifatida foydalanishga mo‘ljallanmagan modda yoki materiallar","tayyor mahsulot ishlab chiqarishda foydalaniladigan biroq, dori sifatida foydalanishga mo‘ljallanmagan modda yoki materiallar","tayyor mahsulot ishlab chiqarishda foydalaniladigan, dori sifatida foydalanishga mo‘ljallanmagan modda yoki materiallar"]},
+{"q":"Farmatsevtik korxona bu - …?","a":["Dori moddalari, dori vositalari yoki shakllarini ishlab chiqarish bo‘yicha sanoat korxonasi","Substantsiyalarni ishlatmaydigan, dori vositalari yoki shakllarini ishlab chiqarish bo‘yicha sanoat korxonasi","Substantsiyalarni va xomashyo ishlatmaydigan, dori vositalari yoki shakllarini ishlab chiqarish bo‘yicha sanoat korxonasi","Xomashyo ishlatmaydigan, dori vositalari yoki shakllarini ishlab chiqarish bo‘yicha sanoat korxonasi"]},
+{"q":"Reglament necha bo‘limdan iborat?","a":["14 ta bo’limdan","17 ta bo’limdan","15 ta bo’limdan","16 ta bo’limdan"]},
+{"q":"Qadoq yoki etiketkaga tushirilgan turli yozuv, belgi, piktogramma, sonli rangli axborot bu -?","a":["Yorliq","Texnologiya","Texnologik bosqich","Saqlash"]},
+{"q":"Korxona sharoitida tayyorlangan preparatining yorlig‘iga nimalar yoziladi?","a":["Seriya raqami va saqlash muddati","Faqat seriya raqami","Saqlash muddati","Ishlatilish tartibi"]},
+{"q":"Ampula idishlari yorliqlanganda nimalar yoziladi?","a":["Dori moddasining konsentratsiyasi, nomi va xajmi yoziladi","Ishlatilish usuli va saqlanish muddati","Nojo‘ya tasiri","Ishlab chiqargan korxona va firma nomi yoziladi"]},
+{"q":"Farmatsevtik ishlab chiqarishda ventilyatsiya tizimining asosiy maqsadi nima?","a":["Xonalarni toza havo aylanishini ta'minlash","Xonani sovitish","Yorug'lik ta'minlash","Havo namligini oshirish"]},
+{"q":"HEPA filtrlar farmatsevtik ishlab chiqarishda nima uchun ishlatiladi?","a":["Havoni tozalash","Issiqlikni taqsimlash","Yorug'likni boshqarish","Havo namligini oshirish"]},
+{"q":"Farmatsevtik ishlab chiqarishda toza xonalar nima uchun muhim?","a":["Steril dori vositalarini ishlab chiqarish uchun","Havo aylanishini ta'minlash uchun","Yorug'lik darajasini boshqarish uchun","Xona temperaturasi oshirish uchun"]},
+{"q":"Konditsionerlash tizimi nima uchun kerak?","a":["Havoni sovitish va namligini boshqarish uchun.","Suv ta'minoti uchun","Elektr ta'minoti uchun","Yoritishni ta'minlash uchun"]},
+{"q":"Toza xonada havo oqimi qanday bo'lishi kerak?","a":["Laminar","Turbulent","Statik","Dinamik"]},
+{"q":"Qanday konditsioner turi farmatsevtik ishlab chiqarishda ko'proq qo'llaniladi?","a":["Markaziy konditsionerlar","Mobil konditsionerlar","Devor konditsionerlar","Portativ konditsionerlar"]},
+{"q":"Farmatsevtik ishlab chiqarishda yoritish darajasi qanday me'yorlarga mos bo'lishi kerak?","a":["GMP","GDP","GSP","GHP"]},
+{"q":"Toza xonada qaysi filtir bilan havo filtrlanadi?","a":["HEPA filtr","Ikki tomonlama filtr","Birlamchi filtr","Ozon filtr"]},
+{"q":"Ikkilamchi qadoqlash qanday bo'lishi mumkin?","a":["Quti, yorliq.","Paket, rulo","Idish, nasos","Falga"]},
+{"q":"Qaysi ma'lumot tayyor mahsulot yorlig'ida ko'rsatilishi kerak?","a":["Mahsulotning nomi amal qilish muddati, Ishlab chiqaruvchi nomi","Mahsulot qattiq va suyuqligi, idishning rangi va og’irligi","Mahsulotning amal qilish muddati va ochilgan muddati,saqlash joyi","Ishlab chiqaruvchi nomi,olgan firmani nomi sotilgan vaqti"]},
+{"q":"Tegirmonni tanlang?","a":["Zo’ldirli","Mikser","Elak","RTM"]},
+{"q":"Farmatsevtik chiqindilarni bartaraf qilish qanday amalga oshiriladi? (1)","a":["Kuydirish, kanalizatsiyaga va oqova suvga oqizish, ko’mib tashlash.","Umumiy chiqindilar bilan birga tashlab yuborish","Kanalizatsiyaga tashlash, to’liq qayta ishlash, veterenariya uchun dori sifatida ishlatish","Ko’mib tashlash"]},
+{"q":"Farmatsevtik chiqindilarni bartaraf qilish qanday amalga oshiriladi? (2)","a":["Yerga ko'mish","Tashqarida yig’ib qo’yish","Suvga tashlash","Hayvonlarga berish"]},
+{"q":"Yirik maydalash qaysi tegirmonda maydalanadi?","a":["Shinikli maydalagich","Bolg’achali maydalagich","Zoldirli maydalagich","Juvalab maydalagich"]},
+{"q":"O’rta maydalash qaysi tegirmonda maydalanadi?","a":["Konusli maydalagich","Bolg’achali maydalagich","Zoldirli maydalagich","Juvalab maydalagich"]},
+{"q":"Yirik talqon maydalash qaysi tegirmonda maydalanadi?","a":["Bolg’achali maydalagich","Konusli maydalagich","Zoldirli maydalagich","Juvalab maydalagich"]},
+{"q":"Talqongacha maydalash qaysi tegirmonda maydalanadi?","a":["Barabanli maydalagich","Konusli maydalagich","Zoldirli maydalagich","Juvalab maydalagich"]},
+{"q":"O’ta mayda maydalash qaysi tegirmonda maydalanadi?","a":["Vibroli maydalagich","Konusli maydalagich","Zoldirli maydalagich","Juvalab maydalagich"]},
+{"q":"Elak yuzasining tuzilishi bo’yicha nechta turi mavjud?","a":["3 ta turi mavjud","4 ta turi mavjud","2 ta turi mavjud","5 ta turi mavjud"]},
+{"q":"Elak yuzasining tuzilishi bo’yicha qanday turi mavjud? (to'qima)","a":["To’qima elak","Vibro elak","Aylanma elak","Tortma elak"]},
+{"q":"Elak yuzasining tuzilishi bo’yicha qanday turi mavjud? (teshilma)","a":["Teshilma elak","Aylanma elak","Vibro elak","Tortma elak"]},
+{"q":"Elak yuzasining tuzilishi bo’yicha qanday turi mavjud? (panjarasimon)","a":["Panjarasimon elak","Tortma elak","Vibro elak","Aylanma elak"]},
+{"q":"Aralashtirish jarayoni bu-…?","a":["Dori moddasini o‘zaro, boshqa dori moddasi bilan yoki turli yordamchi moddalar bilan bir jinsli massa hosil qilish uchun ishlatiladigan jarayondir","Turli yordamchi moddalar bilan bir jinsli massa hosil qilish uchun ishlatiladigan jarayondir.","Dori moddasini o‘zaro, dori moddasi bilan bir jinsli massa hosil qilish uchun ishlatiladigan jarayondir.","Dori moddasini o‘zaro, boshqa moddalar bilan bir jinsli hosil qilish uchun ishlatiladigan jarayondir."]},
+{"q":"Farmatsevtik chiqindilarni qayta ishlash jarayonida qanday texnologiyalar qo'llaniladi?","a":["Mexanik- kimyoviy va biologik qayta ishlash","Mexanik qayta ishlash, Biologik qayta ishlash","Kimyoviy qayta ishlash, Biologik qayta ishlash","Biologik qayta ishlash, Mexanik qayta ishlash"]},
+{"q":"Farmatsevtik chiqindilarni qayta ishlash qanday afzalliklarga ega?","a":["Atrof-muhitni himoya qilish.","Energiya tejash","Iqtisodiy foyda","Resurslarni tejash"]},
+{"q":"Tabletka mashinasida RTM 12 raqam nima korsatadi?","a":["Matrisa sonini","Tabletka shaklini","Tabletka rangini","Tabletka o’lchamini"]},
+{"q":"Qanday xonalarni toza xona deyiladi?","a":["Aseptik xona","Issiq xona","Sovuq xona","Yorqin xona"]},
+{"q":"Aseptik xonalarda ishlatiladigan filtrlar qanday bo‘lishi kerak?","a":["HEPA filtrlar","Odatdagi filtrlar","Uglerod filtrlar","Metall filtrlar"]},
+{"q":"Toza xonalarda harorat nechi gradusda bo‘lishi kerak?","a":["22 gradusda","27 gradusda","30 gradusda","10 gradusda"]},
+{"q":"Aseptik xonalarda ishlatiladigan kiyimlar qanday bo‘lishi kerak?","a":["Kamenzon kiyimlar","Odatdagi kiyimlar","Ishlab chiqaruvchi kiyimlari","Tashqi kiyimlari"]},
+{"q":"Toza xonalarning asosiy vazifasi nima?","a":["Mahsulotning sifatini va xavfsizligini ta’minlash","Mahsulotning reklama qilish","Mahsulotning narxini oshirish","Mahsulotning tashqi ko‘rinishini yaxshilash"]},
+{"q":"Toza xonalarga konditsioner qo’yish talab gilinadmi?","a":["Toza xonalarga talab qilinmaydi","Toza xonalarga qo’yilmaydi","Toza xonalarda talab qilnadi?","Toza xonalarda talab qo‘yiladi?"]},
+{"q":"Toza xonalarda ishlaydigan xodimlarga qanday talablar qo‘yiladi?","a":["Gigiyena qoidalariga rioya qilish","Tajribali bo‘lish","Sertifikatlangan bo‘lish","Barchasi to‘g‘ri"]},
+{"q":"GMP bo‘yicha aseptik sharoit nima?","a":["Tayyor mahsulotga mikroorganizmlar yoki mexanik zarrachalar tushib qolishni istisno qiluvchi steril dori moddalari yoki tayyor dori vositalari ishlab chiqarish sharoiti.","Tayyor mahsulotga moddalar yoki mexanik zarrachalar tushib qolishni istisno qiluvchi dori moddalari yoki tayyor dori vositalari ishlab chiqarish sharoiti.","Dorilar ishlab chiqarish jarayonining barcha bosqichlarida ularga mikroorganizmlarning ta’sirini oldini olishni ta’minlovchi chora tadbirlar.","Tayyor mahsulotga mexanik zarrachalar tushib qolishni istisno qiluvchi moddalari yoki tayyor dori vositalari ishlab chiqarish sharoiti."]},
+{"q":"Toza xonalar necha sinifga bo’linadi?","a":["4 ta sinfga","3 ta sinfga","2 ta sinfga","5 ta sinfga"]},
+{"q":"Farmatsevtik ishlab chiqarishda toza xonalar qanday sinifga bo’linadi?","a":["a,b,c,d","a,b,c,e","c,d,b,k","d,a,b,e"]},
+{"q":"Farmatsevtik ishlab chiqarishda toza xonalarni qaysi sinifda dori tayyorlash olib boriladi?","a":["A sinfida","B da","C sinfida","D da"]},
+{"q":"Farmatsevtik ishlab chiqarishda toza xonalarni qaysi sinifda xom ashyo va qadoqlash idishlar qabul qilinadi?","a":["B da","A sinfida","C da","D sinfida"]},
+{"q":"Farmatsevtik ishlab chiqarishda toza xonalarni qaysi sinifda persanal ko’p harakat qilish mumkin?","a":["D da","A sinfida","C da","B sinfida"]},
+{"q":"Farmatsevtik ishlab chiqarishda toza xonalarni qaysi sinifi eng toza hisoblanadi?","a":["A sinfi eng toza xisoblanadi","B sinfi eng toza xisoblanadi","C sinfi eng toza xisoblanadi","D sinfi eng toza xisoblanadi"]},
+{"q":"Yuzasi silliqlangan zanglamas po‘lat qanday xususiyatlarga ega?","a":["Korroziyaga qarshi","Zanglamaydi","Arzon","Chiroyli"]},
+{"q":"Misning sink, rux alyuminiy bilan latun, rux va alyuminiy bilan qorishmasi nima deb nomlanadi?","a":["Bronza","Kumush","Cho‘yan","Po‘lat"]},
+{"q":"Tarkibida toza mis yuqori bo‘lgan qorishmalar qaerda ko‘p ishlatiladi?","a":["Kimyo-farmatsevtika sanoatida","Kimyo sanoatida","Farmatsevtika sanoatida","Qurilishda"]},
+{"q":"Chiqindilar qayta ishlanib ishlatish mumkin bo‘lsa nima deb aytiladi? (1)","a":["Oraliq mahsulotlar","Yarim tayyor mahsulotlar","Sifatsiz mahsulotlar","Keraksiz mahsulotlar"]},
+{"q":"Tibbiyot amaliyotida ishlatishga va ishlab chiqarishga ruxsat etilgan dori vositalari haqidagi ma’lumotlarni saqlovchi- bu… ?","a":["Davlat reestri","Davlat farmakopeyasi","VFM","KFM"]},
+{"q":"Ishlab chiqarishga ruxsat etilgan dori vositalari haqidagi ma’lumotlarni saqlovchi- bu..?","a":["KFM","Davlat farmakopeyasi","VFM","Davlat reestri"]},
+{"q":"Vaqtincha ruxsat etilgan dori vositalari haqidagi ma’lumotlarni saqlovchi- bu… ?","a":["VFM","Davlat farmakopeyasi","KFM","Davlat reestri"]},
+{"q":"Farmatsevtik ishlab chiqarishda qaysi farmakopeya standart hisoblanadi?","a":["Davlat farmakopeyasi","VFM","UFM","Davlat reestri"]},
+{"q":"Farmatsevtik ishlab chiqarishda omborxona binolarini qaerga joylashtirilishi lozim?","a":["Kirishga va transport yo‘llariga bevosita yaqin joyga","Qadoqlash sektoriga","Marketing bo'limiga","Laboratoriyaga"]},
+{"q":"Yonuvchan, oson yonib ketadigan suyuqliklar, suyultirilgan gazlar omborlari qaerga joylashtiriladi?","a":["Ishlab chiqarish zonasidan uzoq bo‘lgan alohida joyga","Kirishga va transport yo‘llariga","Laboratoriyaga","Marketing bo'limiga"]},
+{"q":"Farmasevtika korxonalarida bino va xonalar qanday me’yoriy hujjatlar asosida loyihalanadi?","a":["SNiP, O’zDSt, GMP","ISO, FDA, GMP","SNiP, HACCP, FDA","GMP, GDP, GDP"]},
+{"q":"Farmasevtik bino va xonalar uchun yoritish talablari qanday?","a":["Faqat sun’iy yoritishdan foydalanish","Yoritish sanitariya-gigiyena me’yorlariga javob berishi lozim","Haroratni oshiradigan yoritish tizimidan foydalanish","Yoritishga alohida talab qo‘yilmaydi"]},
+{"q":"Farmatsevtik ishlab chiqarish korxonalari aholidan qancha uzoqlikda bo’lish kerak?","a":["60 metr uzoqlikda","40 metr oraliqda","120 metr uzoqlikda","70 metr oraliqda"]},
+{"q":"Farmatsevtik ishlab chiqarish korxonalari omborxona ichida qanday transport vositasi ishlatiladi?","a":["Elektrokarlar","Avtomobillar","Temir yo'l transporti","Samolyot"]},
+{"q":"Farmatsevtik ishlab chiqarish korxona karantin omborxonasi bu-..?","a":["Yangi tayyorlangan mahsulotni saqlash","Ishlov berish mahsulotni saqlash","Mahsulotni qadog’ini saqlash","Mahsulotni markasini saqlash"]},
+{"q":"Yordamchi-ishlab chiqarish binolarida qanday ishlar bajariladi?","a":["Ta’mirlash ishlari","Instrumental ishlab chiqarishlarni joylashtirish","Eksperimental va boshqa asosiy bo‘lmagan ishlab chiqarishlarni joylashtirish","Barcha javoblar to'g'ri"]},
+{"q":"Xizmat ko‘rsatish binolarida nimalar joylashtiriladi?","a":["elektr ta’minot xizmatlari","qozonxonalar","gaz-generator xonalari, kislorod xonalari","kompressor xonalari, kislorod xonalari"]},
+{"q":"Ombor binolarida nimalar saqlanadi?","a":["xom ashyo, tayyor mahsulot,","oraliq va tayyor mahsulot","yonilg‘i-moylash materiallari","xom ashyo, chiqindilar"]},
+{"q":"Farmatsevtik ishlab chiqarish korxonalarining binolari qanday bo'lishi kerak? (GMP)","a":["O’z standart GMP talablariga va xavfsiz mehnat sharoitlari bo'lishi kerak","O’z standart talablariga, ishonchli va uzoq muddat xizmat qilishi","O’z standart GMP talablariga yong‘indan xavfsiz bo'lishi kerak","O’z standart mos ishlab chiqarish korxona bo'lishi kerak"]},
+{"q":"Farmatsevtik ishlab chiqarish korxonalarining binolari qanday bo'lishi kerak? (arxitektura)","a":["Arxitektura-qurilish standartlariga javob berishi kerak","Tejamkor bo‘lishi standartlariga javob berishi kerak","Sanitariya-texnikga mos kelishi","Qurilish standartlariga javob berishi kerak"]},
+{"q":"Farmatsevtik korxonalarda ishlab chiqarish va sifatini nazorat qiluvchi, xalqaro tan olingan standart bu..?","a":["Zarur ishlab chiqarish amaliyoti","Laboratoriya amaliyoti","Klinik amaliyot","Dori vositalarini ulgurji amaliyoti"]},
+{"q":"Farmatsevtika korxonalarida qanday eritmalar ishlab chiqariladi? (1)","a":["Suvli va suvsiz, spirtli, moyli eritmalar","Suvli eritmalar, spirtli va moyli eritmalar","Suvsiz eritmalar, spirtli va moyli eritmalar","Moyli va suvsiz eritmalar, spirtli eritmalar"]},
+{"q":"Korxonadagi asosiy dori preparatlarini ishlab chiqarishga moslangan bo‘limi, bu..? (1)","a":["Sex","Laboratoriya","Omborxona","Karantin xonasi"]},
+{"q":"Texnologik jarayonni amalga oshirishda ishlatiladigan barcha dastgohlar, asbob – uskunalar yig‘indisi, bu..?","a":["texnik vosita","validatsiya","gidravlika","mexanika"]},
+{"q":"Dori vositalarini ishlab chiqarishda qanday hujjatlar asosida tartibga solinadi?","a":["Texnologik reglamentlar","JSST talablari","Retsept","Ko'rsatmalar"]},
+{"q":"Farmatsevtika korxonalarida vodoprovod suvdan in’eksion suv olish mumkinmi?","a":["Olish mumkin emas","Mumkin kalonkalarida","Ion almashtirgich kalonkalarida","Olish mumkin"]},
+{"q":"Suvni mineralsizlantirish usullari qanday olib boriladi?","a":["Ion almashtirgichlar va elektrodializ yordamida","Faollashtirilgan ko’mir orkali filtrlab va qaynatish yo’li bilan.","Alyuminiy va kremniy (IY) oksidlari orqali o’tqazib.","Alyuminiy oksidi va elektrodializ kiradi."]},
+{"q":"Mineralsizlantirilgan suv qaysi xolatlarda ishlatilishi mumkin?","a":["Naylar,flakonlar,ampulalarni yuvish uchun va in’eksion suv olishda ishlatiladi","Dori turlarini tayyorlash uchun","Distillangan suv o’rnida","Naylar,flakonlar,ampulalarni yuvish xamda erituvchi sifatida"]},
+{"q":"Elektrodializ usulida soatiga qancha suv mineralsizlantiriladi?","a":["200-750 litr","150-300 l.","300-500 litr","800-1000 l."]},
+{"q":"O‘zida shartli belgi, simvollarni saqlovchi, turli ma’lumotlarni qayta ishlovchi, saqlovchi va beruvchi...?","a":["Kod","DF","VFM","KFM"]},
+{"q":"Qadoq yoki etiketkaga tushirilgan turli yozuv, belgi, piktogramma, sonli, rangli axborot bu -? (2)","a":["Yorliq","Qadoq","Texnologik bosqich","Saqlash"]},
+{"q":"Farmatsevtika rivojlanishining asosiy yo'nalishlari texnologiya …? (1)","a":["an'anaviy dozalash shakllarini ishlab chiqish va takomillashtirish, yo'naltirilgan va uzoq muddatli ta'sir ko'rsatadigan dozalash shakllarini yaratish, bolalar dozalash shakllarini ishlab chiqish;","yo'naltirilgan va uzoq muddatli ta'sirning dozalash shakllarini yaratish, bolalarning dozalash shakllarini ishlab chiqish;","gomeopatik dozalash shakllarini ishlab chiqish va takomillashtirish;","bolalarning dozalash shakllarini ishlab chiqish."]},
+{"q":"Farmatsevtika rivojlanishining asosiy yo'nalishlari texnologiya bu …? (2)","a":["an'anaviy dozalash shakllarini ishlab chiqish va takomillashtirish, yo'naltirilgan va uzoq muddatli ta'sir ko'rsatadigan dozalash shakllarini yaratish, bolalar dozalash shakllarini ishlab chiqish;","yo'naltirilgan va uzoq muddatli ta'sirning dozalash shakllarini yaratish, bolalarning dozalash shakllarini ishlab chiqish;","gomeopatik dozalash shakllarini ishlab chiqish va takomillashtirish;","bolalarning dozalash shakllarini ishlab chiqish."]},
+{"q":"Ishlab chiqarish bo'yicha ko'rsatmalar bu..… ?","a":["ishlab chiqarish jarayonining ma'lum bir qismini tartibga soluvchi korxona standarti maqomiga ega bo'lgan normativ hujjat;","ishlab chiqarish va foydalanish uchun ruxsat berilgan dori to ' g 'risidagi ma' lumotlarni o ' z ichiga olgan normativ hujjat tibbiy amaliyot;","maksimal dopusni o'z ichiga olgan normativ hujjat- ishlab chiqarish birligini tayyorlash uchun zarur bo'lgan yarim tayyor mahsulotlarning miqdori;","cheklangan muddatga tasdiqlangan, xom ashyo sifatiga qo'yiladigan talablarni belgilaydigan va davlat standarti xususiyatiga ega bo'lgan normativ-texnik hujjat."]},
+{"q":"Moddiy balans bu …?","a":["ishlab chiqarishda ishlatiladigan xom ashyo, yarim mahsulotlar va oraliq mahsulotlar miqdori va aslida olingan tayyor mahsulotlar, yon mahsulotlar, chiqindilar va yo'qotishlar miqdori o'rtasidagi nisbat;","xom ashyo miqdori, mexanik aralashmalar, tayyor dori miqdori va nazariy jihatdan mumkin bo'lgan va amalda olingan tayyor mahsulotning taqqoslanishi o'rtasidagi nisbat;","yarim mahsulotlar soni, ishlab chiqarishda ishlatiladigan oraliq mahsulotlar va jarayonning har bir bosqichida ajratilgan mahsulotlar va chiqindilar va yo'qotishlar miqdori o'rtasidagi nisbat;","iste'mol koeffitsientini hisobga olgan holda xom ashyo miqdori va tayyor mahsulotning nazariy jihatdan mumkin bo'lgan va amalda olingan rentabelligini taqqoslash va uni sarflash o'rtasidagi nisbat."]},
+{"q":"In'ektsiya uchun suv quyidagilar orqali olinadi …?","a":["distillash, teskari osmos","distillash, ion almashinuvi","teskari osmos, dializ","magnit bilan ishlov berish"]},
+{"q":"Tozalangan suvni olish usullari, bundan mustasno …?","a":["rektifikatsiya","teskari osmos","distillash","ion almashinuvi"]},
+{"q":"Korxonada ishlab chiqarilgan kukunlarni qadoqlash turlari, bundan mustasno …?","a":["qog'oz kapsulalar","polietilen paketlar","karton qutilar","shisha va plastmassa qutilar"]},
+{"q":"Preparatning savdo nomi nimaga mos keladi …?","a":["Preparatning tovar nomi;","MNN tizimiga muvofiq preparatning nomi;","Farmakoterapevtik tasnifga muvofiq preparatning nomi;","Kimyoviy tasnifga muvofiq preparatning nomi."]},
+{"q":"Steril dori vositalarini ishlab chiqarish amalga oshirilishi kerak …?","a":["oqim sharoitlari bilan 1-darajali tozalik xonalari texnologik jarayon","turbulent oqimi bo'lgan 2-darajali tozalik xonalari havo","3-darajali tozalik xonalari","aseptik sharoitlar"]},
+{"q":"RTM uchun tabletkalarning texnologik tsiklida quyidagilar ajratiladi …?","a":["dozalash","maydalash","qobiqni qo'llash","planshetning massasini aniqlash"]},
+{"q":"Farmatsevtik ishlab chiqarish korxona direktori (bosh muhandisi) GMP talablariga muvofiq bo'lishi kerak, …?","a":["Farmatsevt","Advokat","Muhandis-iqtisodchi","Shifokor"]},
+{"q":"Birlamchi qadoqlash materiallari qanday vazifani bajaradi? (atrof-muhit)","a":["atrof-muhitning noqulay sharoitlari ta'siridan himoya qilish","quyoshdan himoya qilish;","qadaqlanish bo'lishini taminlash","materiallardan foydalanish"]},
+{"q":"Birlamchi qadoqlash materiallari qanday vazifani bajaradi? (mexanik)","a":["mexanik shikastlanishdan himoya qilish","Saqlash material","sotish qulay bo'lishi;","birlamchi bo’lish"]},
+{"q":"Birlamchi qadoqlash materiallari qanday vazifani bajaradi? (foydalanish)","a":["foydalanish qulay bo'lishi","Saqlash material","Birlamchi qadoqlash","Sotish uchun…"]},
+{"q":"Qattiq dori shakllari keltirilgan qatorni ko‘rsating?","a":["Kukunlar, granulalar, tabletkalar, kapsulalar va draje","Pastalar, granulalar, tabletkalar, kapsulalar","Granulalar, tabletkalar, nastoykalar, kapsulalar","Granulalar, shamchalar, kukunlar, kapsulalar"]},
+{"q":"Ishlab chiqarish bo‘lim boshlig‘ining vazifalari qanaday vazifalardan iborat?","a":["talab qilinadigan sifatga erishish uchun tasdiqlangan hujjatlarga muvofiq mahsulot ishlab chiqarish va saqlashni ta’minlash","talab qilinadigan hujjatlarga mahsulot ishlab chiqarish","muvofiq mahsulot ishlab chiqarish va saqlashni ta’minlash","ishlab chiqarish jihozlarining kuzatib borish;"]},
+{"q":"Ishlab chiqarish bo‘limi boshlig‘ining vazifalari? (ko'rsatma)","a":["ishlab chiqarish jarayonlari bo‘yicha ko‘rsatmalarni tasdiqlash va ularning qat’iy bajarilishini ta’minlash","ishlab chiqarish bo‘yicha ko‘rsatmalarni tarqatish va ularning ta’minlash","ishlab chiqarish jarayonlari bo‘yicha ko‘rsatmalarni tasdiqlash va ularning qat’iy sotishini ta’minlash","ishlab chiqarish bo‘yicha sotishga ko‘rsatmalarni tasdiqlash va ularning qat’iy sotishini ta’minlash"]},
+{"q":"Ishlab chiqarish bo‘limi boshlig‘ining vazifalari bu-?","a":["ishlab chiqarish hujjatlarini sifat nazorati bo‘limiga topshirishdan oldin vakolatli xodimlar tomonidan baholash va imzolashni ta’minlash","ishlab chiqarish sifat nazorati bo‘limiga topshirishdan oldin xodimlar tomonidan baholash va imzolashni ta’minlash","ishlab chiqarish hujjatlarini bo‘limiga topshirishdan oldin xodimlar tomonidan baholash va imzolashni ta’minlash","ishlab chiqarish hujjatlarini sifat nazorati bo‘limiga topshirishdan oldin vakolatli baholash va imzolashni ta’minlash"]},
+{"q":"Ishlab chiqarish bo‘limi boshlig‘ining vakolati (nimalardan) quyidagilardan iborat?","a":["ishlab chiqarish vositalari va jihozlarining holatini kuzatib borish","ishlab chiqarish vositalari holatini kuzatib borish","ishlab chiqarish vositalari va jihozlarining holatini to’xtashini kuzatish","ishlab chiqarish vositalari holatini saqlab borish"]},
+{"q":"Sifatini boshqarish bo‘limi boshlig‘ining vazifalariga kiradi, bu…?","a":["Bo‘lim, binolar va jihozlarning holati va xizmat ko‘rsatilishini nazorat qilish","Bo‘lim, binolar va xizmat ko‘rsatilishini nazorat qilish","Jihozlarning holati va xizmat ko‘rsatilishini nazorat qilmaslik","Bo‘lim, binolar va jihozlarning holati va xizmat ko‘rsatilishini voz kechish"]},
+{"q":"Ishlab chiqarish bosqichi - bu ...? (2)","a":["tayyor mahsulotni shakllantirishga olib keladigan texnologik jarayonlar to'plami.","uskunalarning asosiy turlaridan biriga texnik xizmat ko'rsatish bilan bog'liq texnologik jarayonning bir qismi;","ilmiy asoslangan maqsadga muvofiq harakatlarni o'z ichiga olgan ishlab chiqarish jarayonining bir qismi;","tayyor mahsulotni shakllantirishga olib keladigan texnologik operatsiyalar to'plami."]},
+{"q":"Korxonadagi asosiy dori preparatlarini ishlab chiqarishga moslangan bo‘limi, bu…? (2)","a":["Tsex","Laboratoriya","Omborxona","Karantin xonasi"]},
+{"q":"Bir yoki bir necha qayta ishlovdan o‘tgan va tayyor mahsulot ishlab chiqarish uchun moslashgan mahsulot,bu-…?","a":["oraliq mahsulot","yarim mahsulot","tayyor mahsulot","Chiqindi"]},
+{"q":"Ishlab chiqarish sanitariyasining asosiy vazifalari nimadan iborat?","a":["Ishlab chiqarish sanitariyasining asosiy vazifasi esa zararli moddalarning belgilangan ruxsat etilgan miqdori (REM) asosida sog‘lom va xavfsiz ish sharoitini yaratishdan iboratdir.","Ishlab chiqarish sanitariyasining asosiy vazifasi esa xodimlarning belgilangan tartibdagi gigiyena qoidalariga rioya qilishdan iborat.","Ishlab chiqarish sanitariyasining asosiy vazifasi texnik vositalarni toza saqlshdan iborat.","Ishlab chiqarish sanitariyasining asosiy vazifasi texnik vositalarni toza saqlshdan iborat."]},
+{"q":"Texnologik uskunalar mahsulotning belgilangan talablarga muvofiqligini ta’minlash kerak, bunga qaysi parametrlar kiradi?","a":["Birxillik, hajmi, massa, tozalik","Chang, massa","Tozalik, maydalash, massa","Massa, chang, chiplov"]},
+{"q":"Qaysi jarayonda ishchi maydoni va materiallar atrof-muhit bilan aloqa qilishi mumkin?","a":["Ochiq jarayon","Kimyoviy jarayon","Yopiq jarayon","Hamma javob to’g’ri"]},
+{"q":"Farmatsevtika korxonalarida qanday eritmalar ishlab chiqariladi? (2)","a":["Suvli va suvsiz (spirtli va moyli)","Suvli","Suvsiz","Spirtli va moyli"]},
+{"q":"Dastgoh chizmasini chizishdan oldin konstruktor oldida qanday savol turadi?","a":["Qanday materialdan dastgoh tayyorlanganligi","Qancha materialdan dastgoh tayyorlanadi","Nima uchun dastgoh tayyorlanadi","Qulay dastgoh tayyorlanadimi"]},
+{"q":"GLP tartibga solidi nimalarni......?","a":["Laboratoriya tadqiqotlari","Qidiruv ishlarini rejalashtirish","Klinik sinovlarni","Yaxshi ishlab chiqarish"]},
+{"q":"Ventilyatsiya turlari to’g’ri keltirilgan qatorni aniqlang?","a":["Mahalliy va umumiy","Tashqi va ichki","Mahalliy va ichki","Umumiy va tashqi"]},
+{"q":"......-bu erituvchi (suv) ning eritmadan tashqi bosim ta’siri ostida yarim o’tkazuvchan membrana orqali o’tish jarayoni?","a":["Teskari osmos","Suvni yumshatish","Tozalangan suv","Validatsiya"]},
+{"q":"Texnologik jarayon turlari to’g’ri keltirilgan qatorni toping?","a":["Uzlukli, yarim uzlukli va uzluksiz","Tugallangan va tugallanmagan","Davomiy va tugallangan","Kirim-chiqim nisbati"]},
+{"q":"Mehnatni muhofaza qilish to‘g‘risidagi qonun qachon e’lon qilingan?","a":["Mehnatni muhofaza qilish to‘g‘risidagi qonun O’zbekiston Respublikasi Oliy Kengashining Axborotnomasida, 1993yil 5 son 223-modda e’lon qilingan","GOST .005-2000 SSBT da e’lon qilingan","GOST 12.1.003-89 SSBT da e’lon qilingan","TLTM 24-86 “Texnologik loyihalashtirish tarmoq me’yorlari” da e’lon qilingan"]},
+{"q":"Ish joylarida va tsex boshlig‘ida ish jarayonini to‘g‘ri tashkil qilish bo‘yicha qanday yo‘riqnomalar bo‘lishi lozim?","a":["Texnologik yo‘riqnomalar va xavfsizlik texnikasi, yong‘in xavfsizligi va sanoat sanitariyasi bo‘yicha yo‘riqnomalar","TLTM 24-86 “Texnologik loyihalashtirish tarmoq me’yorlari”","TLTM 24-86 “Texnologik loyihalashtirish tarmoq me’yorlari” bo‘yicha ish olib boriladi","GOST .005-2000 SSBT bo‘yicha ish olib boriladi"]},
+{"q":"Konstruktor oldida kerakli dastgoh chizmasini chizishdan oldin qanday savol turadi?","a":["Qanday materialdan dastgoh tayyorlanadi","Qancha materialdan dastgoh tayyorlanadi","Nima uchun dastgoh tayyorlanadi","Qulay dastgoh tayyorlanadimi"]},
+{"q":"Birlamchi qadoqlash materiallariga nimalar kiradi? (1)","a":["Shisha idish","Etiketika","Qopqoqcha","Naycha"]},
+{"q":"Birlamchi qadoqlash materiallariga nimalar kiradi? (2)","a":["Flakon","Ampula nayi","Qopqoqcha","Naycha"]},
+{"q":"Steril dori shaklida birlamchi qadoqlash materiallariga nimalar kiradi?","a":["Ampula","Karton","Qopqoqcha","Naycha"]},
+{"q":"Barcha texnologik jarayonlardan o‘tgan,shuningdek qadoqlash va jihozlash jarayonlaridan ham o‘tgan mahsulot nima deb ataladi?","a":["Tayyor mahsulot","Dori shakli","Sintetik modda","dorivor preparat"]},
+{"q":"Mahsulot tayyorlash uchun qilinadigan ishlarning birga jamlanganligi holati, bu-…?","a":["Jarayon","Majlis","Yig‘ilish","Tanaffus"]},
+{"q":"Ishlab chiqarish jarayoning bir bo‘lagi bo‘lib, maqsadga erishish uchun o‘tkaziladigan jarayon nima deb ataladi?","a":["Texnologik jarayon","Jarayon","Iqtisodiy jarayon","Tahlil"]},
+{"q":"Texnologik jarayonlar yig‘indisi, tayyor sifatli mahsulot olinishga mo‘ljallangan jarayon nima?","a":["Ishlab chiqarish bosqichlari","Jarayon","Texnologik jarayon","Texnologiya"]},
+{"q":"Chiqindilar qayta ishlanib ishlatish mumkin bo‘lsa nima deb aytiladi? (2)","a":["Oraliq mahsulotlar","Yarim tayyor mahsulotlar","Sifatsiz mahsulotlar","Keraksiz mahsulotlar"]},
+{"q":"Bir xil sharoitda, bir xil xom ashyodan bir vaqtning o‘zida olingan mahsulot yig‘indisi, bu? (2)","a":["Seriya","Partiya","Chiqindi","Tayyor mahsulot"]},
+{"q":"Tibbiyot amaliyotida ishlatishga va ishlab chiqarishga ruxsat etilgan dori vositalari haqidagi ma’lumotlarni saqlovchi normativ hujjat, bu?","a":["Davlat reestri","Davlat farmakopeyasi","VFM","KFM"]},
+{"q":"Dori preparatining tarkibi,turg‘unligi, sifati va qadog‘ini belgilaydi va u davlat standarti statusiga ega, bu?","a":["Farmakopeya maqolasi","Davlat reestri","Davlat farmakopeyasi","VFM"]},
+{"q":"Dori sifatining talablarga javob berishligini yozma holdagi guvohnomasi, bu?","a":["Sertifikat","Turg‘unlik","Biosamaradorlik","Validatsiya"]},
+{"q":"Metalning butun yuzasi bo‘ylab qanday korroziya bo‘ladi?","a":["Umumiy korroziya","Mahalliy va to‘la yuza","Mahalliy","To‘la yuza"]},
+{"q":"Xom ashyolarning strukturaviy-mexanik xossalari nima ahamiyatga ega?","a":["Maydalash va texnologik jarayonlarda","Maydalashda","Elashda","Granulyasiyada"]},
+{"q":"Kukunlarning texnologik xususiyatlari nimalarga bog‘liq?","a":["Fizik-kimyoviy xossalariga","Fizik xossalariga","Kimyoviy xossalariga","Turg‘unligiga"]},
+{"q":"Har qanday Suzish qurilmasining asosiy qismini nima tashkil qiladi?","a":["G‘ovak to‘siqlar","G‘ovaksiz to‘siqlar","Juvalar","To‘rlar"]},
+{"q":"Sun’iy yoki tabiiy toladan to‘qiladigan matolardan tayyorlangan to‘siqlar qaysi guruhga kiradi?","a":["Siqiladigan g‘ovak to‘siklar","Siqiladigan g‘ovaksiz to‘siqlar","Juvalar","Siqiladigan to‘rlar"]},
+{"q":"Metall, keramika, shisha va shunga o‘xshash g‘ovak to‘siqlar qaysi guruhga kiradi?","a":["Siqilmaydigan g‘ovak to‘siklar","Siqiladigan g‘ovaksiz to‘siqlar","Juvalar","Siqiladigan to‘rlar"]},
+{"q":"Nutch suzgich qanday yo‘l bilan suzadi?","a":["Havoni so‘rish (vakuum ostida)","Bosim ostida","Mexanik kuch bilan","Havosiz sharoitda"]},
+{"q":"Tayyor dori vositalarini sotuvga chiqarishga javob beruvchi shaxs kim?","a":["Mas’ul shaxs","Texnolog","Kimyogar","Raxbar"]},
+{"q":"Davlat standartlariga qaysi hujjat kiradi?","a":["Davlat farmakopeyasi","GMP","Karxona farmakopeyasi","Reglament"]},
+{"q":"Karxona standartlariga qaysi hujjat kiradi?","a":["Karxona farmakopeyasi","GMP","Davlat farmakopeyasi","Reglament"]},
+{"q":"Xalqaro standartlariga qaysi hujjat kiradi?","a":["GMP","Karxona farmakopeyasi","Davlat farmakopeyasi","Reglament"]},
+{"q":"Loyihalashtirish jarayoni qaysi bosqichlarga bo’linadi?","a":["Ishchi loyiha va ishchi hujjat","Loyihali matn","Grafikli matn","Matnli qism"]},
+{"q":"Parafarmatsevtik mahsulot nima?","a":["Biologik faol modda","Ichakning qo’shimcha faol moddasi","Bemor parvarishi uchun kerakli bo’lgan tibbiyot buyumlari","Narkotik moddalar"]},
+{"q":"Davlat Farmakopeyasi qanday turlarga bo’linadi?","a":["Doimiy Farmakopeya maqolasi","Doimiy Farmakopeya maqolasi","Korxona Farmakopeya maqolasi","Shaxsiy Farmakopeya maqolasi"]},
+{"q":"Qon preparatlari nimalardan olinmaydi?","a":["O’simliklardan","Qon komponentlaridan","Hayvonlardan","Insonlardan"]},
+{"q":"Substansiya va yordamchi moddalarga texnologik ishlov berib olingan tayyor vositaga nima deyiladi?","a":["Tayyor dori vositalari","Faol moddalar","Kosmetik dori vositalari","Parafarmatsevtik mahsulot."]},
+{"q":"Transport binolariga nimalar kiradi?","a":["Garaj, temir yo’l omborlari","Ofis, ovqatlanish xonalari","Tibbiyot xonasi","Laboratoriya xonalari"]},
+{"q":"Ishlab chiqarish bosqichi - bu ...? (3)","a":["Tayyor mahsulotni shakllantirishga olib keladigan texnologik operatsiyalar to'plami","Uskunalarning asosiy turlaridan biriga texnik xizmat ko'rsatish bilan bog'liq texnologik jarayonning bir qismi","Ilmiy asoslangan maqsadga muvofiq harakatlarni o'z ichiga olgan ishlab chiqarish jarayonining bir qismi","Tayyor mahsulotni shakllantirishga olib keladigan texnologik operatsiyalar to'plami"]},
+{"q":"Kelib chiqishi bo‘yicha changlarning turlarini ko‘rsating?","a":["Tabiiy va sun’iy","Agressiv va noagressiv","Qum tuproqlarning erroziyalanishi","Organik va aralash"]},
+{"q":"Bino ichidagi xona nima deb nomlanadi?","a":["Asosiy texnologik jarayon sodir bo'ladigan maydonning bir qismi","Bino hajmining bir qismi, yopiq inshootlar bilan chegaralangan","Bir darajadagi bino hajmining bir qismi","Qo'shni qavatlarning shiftlari orasida joylashgan bino hajmi"]},
+{"q":"Binolarga qo'yiladigan funktsional talablarni qanday vazifalar belgilaydi?","a":["Ratsional rejalashtirish uchun sharoitlar, binolarning texnologik jarayonlarning normal ishlashini ta'minlaydigan o'lchamlari.","Binoning mustahkamligi va barqarorligini ta'minlash","Oddiy mikroiqlim sharoitlari, chidamliligi va yong'inga chidamliligi","Bino sinfini tanlash, ishlab chiqarish jarayoniga mos keladi."]},
+{"q":"Toza xonalari necha sinfga bo'linadi? (2)","a":["4 ta sinf bo’ladi","2 ta sinf bo’ladi","3 ta sinf bo’ladi","5 ta sinf bo’ladi"]},
+{"q":"Toza xonalar sinfi qanday belgilanadi? (2)","a":["A, B, C, D","C,D,B,g","C,A,D,f","D, A, C, G"]},
+{"q":"Binoning asosiy yo'nalishlari qanday rol o'ynaydi?","a":["Asosiy xonalar asosiy texnologik jarayonlardir","Asosiy xonalar asosiy texnologik jarayonlarning aloqasini ta'minlaydi","Tayyorgarlik jarayonlarini muvofiqlashtirishni ta'minlaydi","Kommunal xonalar bilan aloqa qilish uchun mo'ljallangan"]},
+{"q":"Tayyor dori vositalarini oxirgi bosqich jarayoni nima deyiladi?","a":["Qadoqlash","Tayyorlash","Dozalash","Saqlash"]},
+{"q":"Ikkilamchi qadoqlash materiallariga nima kiradi?","a":["Quti, karton","Quti","Plyonka","Folga"]},
+{"q":"Substansiya va yordamchi moddalarga texnologik ishlov berib olingan tayyor vositalarga nima deyiladi?","a":["Parafarmatsevtik mahsulot.","Tayyor dori vositalari","Faol moddalar","Kosmetik dori vositalari"]},
+{"q":"Hech qanday tasirga ega emas, lekin ma'lum bir miqdorda ishlatilib, dori moddalarini ishlab chiqarishda, saqlashda ishlatiladigan moddar qanday ataladi?","a":["Yordamchi moddalar","Tayyor dori moddalari","Asosiy moddalar","Kimiyoviy modda"]},
+{"q":"Biron bir ishni qilish uchun oldindan tuzilgan ish rejasi nima deyiladi?","a":["Loyiha","Chizma","Rasm","Jarayon"]},
+{"q":"Ishlab chiqarish bo’lim boshlig’i qanday darajaga ega bo’lish kerak?","a":["Dori vositalarining ishlab chiqarilishi va saklanish xujjatlarini to’liq bilishi kerak","Ishlab chiqarishni shakillantirish kerak","Ishlab chiqarishni texnikalariga ega b’lish kerak","Ishlab chiqarishni shakillanishini kuzatib borish kerak"]},
+{"q":"Ishlab chiqarish korxonasining bo’lim boshlig’i qanday darajaga ega bo’lish kerak? (1)","a":["Qo’llash uchun ko’rsatmalar berishni, sifat muddatini aniqlashni, sifat ta'sirini ta'minlanishi va korxona tasdiqlashi kerak, buning uchun oliy ma’lumotliva malaka bo’lishin kerak","Qo’llash uchun ko’rsatmalarni, sifat muddati o’tkazishni, korxona raxbari tomonidan tasdiqlanishi kerak.","Qo’llash uchun ko’rsatmalar berishni, sifat muddatini ta'minlanishi va tasdiqlanishi kerak, o’rta ma’lumotli bo’lishi mumkin","Qo’llash uchun sifat muddati, ta'siri ta'minlanishini uzaytirish kerak, malakaga ega va bilim doirasi keng bo’lishi kerak"]},
+{"q":"Ishlab chiqarish bo’lim boshlig’i qanday darajaga ega bo’lish kerak? (2)","a":["Ro’yxatdan o’tkazish yozuvlariga, sifat nazoratiga ma'sul shaxslar tomonidan baxo berishni bilishi va oliy ma’lumotli, malakaga ega bo’lishi kerak","Ro’yxatdan o’tkazish, sifat nazoratiga ma'sul shaxslar tomonidan baxo berishni, bilimga ega bo’lish kerak","Ro’yxatdagi yozuvlariga, sifat nazoratiga ma'sul shaxslar tomonidan baxo berishni, ilmiy darajaga ega bo’lishi kerak.","Ro’yxatdan o’tkazish yozuvlariga, ma'sul shaxslar tomonidan baxo bera olishi kerak, malakaga ega bo’lishi kerak, mutaxassizlik diploma shartmas"]},
+{"q":"Farmatsevtik ishlab chiqarish validatsiyasi birinchi bo'lib qayerda amalga oshirilgan?","a":["1920-yilda AQShda","1920-yilda Rossiyada","1974-yilda AQShda","1832-yilda Londonda"]},
+{"q":"Kimyo-farmatsevtika sanoatida qo'llaniladigan dastgohlar shishadan tayyorlanadimi?","a":["Kimyo-farmatsevtika sanoatida qo'llaniladigan dastgohlar shishadan tayyorlanmaydi","Kimyo-farmatsevtika sanoatida qo'llaniladigan dastgohlar shishadan tayyorlanadi","Kimyo-farmatsevtika sanoatida qo'llaniladigan dastgohlar bazan shishadan tayyorlanadi","Kimyo-farmatsevtika sanoatida qo'llaniladigan dastgohlar talab bolganda shishadan tayyorlanadi"]},
+{"q":"Kirim - chiqim nisbati deb nimaga aytiladi?","a":["Ishlatilgan xom ashyo miqdorining tayyor mahsulot, qo'shimcha, tashlandiq, va yo'qotilgan modda miqdorlari yig'indisining nisbatiga aytiladi","Ishlatilgan xom ashyo miqdorining qo'shimcha, tashlandiq, va yo'qotilgan modda miqdorlari yig'indisining nisbatiga aytiladi","Ishlatilgan xom ashyo miqdorining tashlandiq, va yo'qotilgan modda miqdorlari yig'indisining nisbatiga aytiladi","Ishlatilgan xom ashyo miqdorining tayyor mahsulot, qo'shimcha modda miqdorlari yig'indisining nisbatiga"]},
+{"q":"Kirim - chiqim nisbati qanday maqsadlarda tuziladi?","a":["Olingan xom ashyodan qancha tayyor mahsulot olishni oldindan bilish uchun tuziladi","Bu ishlab chiqarish ko‘zgusi bo‘lib, korxonani avtomatizatsiya va mexanizatsiya darajasini Ko‘rsatadi, ko‘proq tayyor maxsulot olish imkoniyatlarini qidirib topishga yordam beradi","Ko‘proq tayyor mahsulot olinishini ta’minlash","Tashlandiq moddalarni ishlatish uchun tuziladi"]},
+{"q":"Maydalash qanday omillar xisobiga ro‘y beradi va uni amalga oshirish usullari?","a":["Maydalash - tashqi kuch ta’sirida modda zarrachalar orasidagi tortishish kuchlarni urib, ezib, sindirib engishdir","Maydalash - moddalarning o‘zaro tortishish kuchlarini mexanik urish, ezish, sindirish, ishqalash, arralash, qirqish yordamida engishdir","Zarrachalar dispersligini o‘zgartirish, mexanik kuch ta’sirida ishqalash, sindirish, arralash bilan amalga oshiriladi","Zarrachalar dispersligini o‘zgartirish, mexanik ta’sir natijasida ezib, sindirib, urib amalga oshiriladi."]},
+{"q":"Me'yoriy hujjatlarga qaysi hujjatlar kiradi?","a":["KFM, Reglamentlar, FM,","GMP, Davlat farmakopeyasi","Davlat farmakopeyasi","Reglament, Davlat farmakopeyasi,UF"]},
+{"q":"Farmatsevtik toza xonalarda havoni tozalash uchun asosan qaysi filtr qo‘llaniladi?","a":["HEPA filtri","Qum filtr","Suv filtri","Ko’mir filtri"]},
+{"q":"HVAC tizimining asosiy vazifasi nima?","a":["Havo parametrlarini boshqarish va tozalash","Faqat isitish","Faqat sovutish","Elektr energiyasini tejash"]},
+{"q":"Farmatsevtika korxonalarida havo sifati qaysi hujjat talablari asosida nazorat qilinadi?","a":["GMP talablari","ISO 9001","HACCP","GLP"]}
+];
+</script>
+<script>
+let order = quizData.map((_, i) => i);
+let current = 0;
+let userAnswers = new Array(quizData.length).fill(null); // {selectedIdx, correct}
+let optionOrders = []; // optionOrders[qIdx] = array of original indices in shuffled display order, e.g. [2,0,3,1]
+
+function shuffleArray(arr) {
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function buildOptionOrders() {
+  optionOrders = quizData.map(item => {
+    const idxs = item.a.map((_, i) => i); // [0,1,2,3], 0 is the correct one
+    return shuffleArray(idxs);
+  });
+}
+
+function buildJumpSelect() {
+  const sel = document.getElementById('jumpSelect');
+  sel.innerHTML = '';
+  for (let i = 0; i < order.length; i++) {
+    const opt = document.createElement('option');
+    opt.value = i;
+    opt.textContent = 'Savol ' + (i + 1);
+    sel.appendChild(opt);
+  }
+  sel.value = current;
+}
+
+function letterFor(idx) {
+  return ['A', 'B', 'C', 'D'][idx];
+}
+
+function renderCard() {
+  const qIdx = order[current];
+  const item = quizData[qIdx];
+  const answered = userAnswers[current];
+  const optOrder = optionOrders[qIdx]; // e.g. [2,0,3,1] -> display pos 0 shows original option 2
+
+  let optionsHtml = '';
+  optOrder.forEach((origIdx, displayPos) => {
+    let cls = 'option';
+    if (answered) {
+      cls += ' disabled';
+      if (origIdx === 0) cls += ' correct'; // original index 0 is always the correct answer
+      else if (displayPos === answered.selectedDisplayPos) cls += ' wrong';
+    }
+    optionsHtml += `<div class="${cls}" data-pos="${displayPos}">
+      <span class="letter">${letterFor(displayPos)}</span>
+      <span>${escapeHtml(item.a[origIdx])}</span>
+    </div>`;
+  });
+
+  let feedbackHtml = '';
+  if (answered) {
+    const correctDisplayPos = optOrder.indexOf(0);
+    if (answered.correct) {
+      feedbackHtml = `<div class="feedback correct">✓ To'g'ri javob!</div>`;
+    } else {
+      feedbackHtml = `<div class="feedback wrong">✗ Noto'g'ri. To'g'ri javob: ${letterFor(correctDisplayPos)} — ${escapeHtml(item.a[0])}</div>`;
+    }
+  }
+
+  document.getElementById('quizCard').innerHTML = `
+    <div class="q-number">Savol ${current + 1} / ${order.length}</div>
+    <div class="q-text">${escapeHtml(item.q)}</div>
+    <div class="options">${optionsHtml}</div>
+    ${feedbackHtml}
+    <div class="nav-row">
+      <button class="btn-prev" id="prevBtn" ${current === 0 ? 'disabled' : ''}>← Oldingi</button>
+      <button class="btn-next" id="nextBtn" ${current === order.length - 1 ? 'disabled' : ''}>Keyingi →</button>
+    </div>
+  `;
+
+  document.getElementById('jumpSelect').value = current;
+  updateProgress();
+}
+
+function escapeHtml(str) {
+  const div = document.createElement('div');
+  div.textContent = str;
+  return div.innerHTML;
+}
+
+function selectOption(displayPos) {
+  if (userAnswers[current]) return; // already answered
+  const qIdx = order[current];
+  const optOrder = optionOrders[qIdx];
+  const origIdx = optOrder[displayPos];
+  const correct = (origIdx === 0);
+  userAnswers[current] = { selectedDisplayPos: displayPos, correct };
+  renderCard();
+  renderJumpGrid();
+}
+
+function goNext() {
+  if (current < order.length - 1) {
+    current++;
+    renderCard();
+  }
+}
+
+function goPrev() {
+  if (current > 0) {
+    current--;
+    renderCard();
+  }
+}
+
+function updateProgress() {
+  const answeredCount = userAnswers.filter(a => a !== null).length;
+  const correctCount = userAnswers.filter(a => a && a.correct).length;
+  document.getElementById('progressLabel').textContent = `Savol ${current + 1} / ${order.length} (Javob berilgan: ${answeredCount})`;
+  document.getElementById('progressFill').style.width = ((current + 1) / order.length * 100) + '%';
+  document.getElementById('scoreBox').textContent = `To'g'ri: ${correctCount} / ${answeredCount}`;
+}
+
+function renderJumpGrid() {
+  const grid = document.getElementById('jumpGrid');
+  grid.innerHTML = '';
+  for (let i = 0; i < order.length; i++) {
+    const cell = document.createElement('div');
+    let cls = 'jump-cell';
+    if (i === current) cls += ' current';
+    const ans = userAnswers[i];
+    if (ans) cls += ans.correct ? ' answered-correct' : ' answered-wrong';
+    cell.className = cls;
+    cell.textContent = (i + 1);
+    cell.onclick = () => { current = i; renderCard(); renderJumpGrid(); };
+    grid.appendChild(cell);
+  }
+}
+
+document.getElementById('quizCard').addEventListener('click', (e) => {
+  const optDiv = e.target.closest('.option');
+  if (optDiv && !optDiv.classList.contains('disabled')) {
+    const pos = parseInt(optDiv.getAttribute('data-pos'), 10);
+    selectOption(pos);
+    return;
+  }
+  if (e.target.id === 'prevBtn' || e.target.closest('#prevBtn')) {
+    goPrev();
+    return;
+  }
+  if (e.target.id === 'nextBtn' || e.target.closest('#nextBtn')) {
+    goNext();
+    return;
+  }
+});
+
+document.getElementById('jumpSelect').addEventListener('change', (e) => {
+  current = parseInt(e.target.value, 10);
+  renderCard();
+  renderJumpGrid();
+});
+
+document.getElementById('shuffleBtn').addEventListener('click', () => {
+  order = shuffleArray(order);
+  userAnswers = new Array(quizData.length).fill(null);
+  buildOptionOrders();
+  current = 0;
+  buildJumpSelect();
+  renderCard();
+  renderJumpGrid();
+});
+
+document.getElementById('resetBtn').addEventListener('click', () => {
+  order = quizData.map((_, i) => i);
+  userAnswers = new Array(quizData.length).fill(null);
+  buildOptionOrders();
+  current = 0;
+  buildJumpSelect();
+  renderCard();
+  renderJumpGrid();
+});
+
+document.getElementById('reviewBtn').addEventListener('click', () => {
+  const d = document.getElementById('jumpDetails');
+  const isHidden = d.style.display === 'none' || d.style.display === '';
+  d.style.display = isHidden ? 'block' : 'none';
+  d.open = true;
+});
+
+buildOptionOrders();
+buildJumpSelect();
+renderCard();
+renderJumpGrid();
+</script>
+</body>
+</html>
